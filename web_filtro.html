@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analizador de visitas a museos</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: linear-gradient(145deg, #f8f7f4 0%, #edecea 50%, #e5e3df 100%);
+  color: #1a1a2e;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin-bottom: .25rem;
+  letter-spacing: -.3px;
+}
+
+.rule {
+  width: 40px; height: 3px;
+  background: linear-gradient(90deg, #e8d574, #1a3a6b);
+  border-radius: 2px;
+  margin: 8px 0 10px;
+}
+
+.subtitle { color: #888; font-size: .9rem; margin-bottom: 1.6rem; font-weight: 500; }
+
+/* Filtros */
+.filters-card {
+  background: #fff;
+  border: 1px solid #d8d5cf;
+  border-radius: 12px;
+  padding: 1.3rem 1.5rem;
+  margin-bottom: .6rem;
+  box-shadow: 0 2px 12px rgba(26,26,46,.04);
+}
+
+.filters-row { display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+
+.filter-group { display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 150px; }
+
+.filter-group label {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.filter-group input[type="file"] {
+  font-size: .85rem;
+  padding: .4rem;
+  border: 1px solid #d8d5cf;
+  border-radius: 7px;
+  background: #f8f7f4;
+  color: #555;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.filter-group select,
+.filter-group input[type="number"] {
+  font-size: .9rem;
+  padding: .45rem .7rem;
+  border: 1px solid #d8d5cf;
+  border-radius: 7px;
+  background: #f8f7f4;
+  color: #1a1a2e;
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  appearance: none;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+  outline: none;
+  border-color: #1a3a6b;
+  background: #fff;
+}
+
+.btn-reset {
+  background: #1a3a6b;
+  color: #fff;
+  border: none;
+  padding: .55rem 1.4rem;
+  border-radius: 20px;
+  font-size: .82rem;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: .9rem;
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: .5px;
+  transition: background .18s;
+}
+
+.btn-reset:hover { background: #0f2340; }
+
+.note {
+  font-size: .75rem;
+  color: #aaa;
+  margin-top: .7rem;
+  font-style: italic;
+}
+
+/* Stats */
+.stats-row { display: flex; gap: 1rem; margin: 1.2rem 0; flex-wrap: wrap; }
+
+.stat-box {
+  flex: 1;
+  min-width: 160px;
+  background: #fff;
+  border: 1px solid #d8d5cf;
+  border-radius: 12px;
+  padding: 1rem 1.3rem;
+  box-shadow: 0 2px 8px rgba(26,26,46,.04);
+}
+
+.stat-box .stat-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #1a3a6b;
+}
+
+.stat-box .stat-label {
+  font-size: .75rem;
+  color: #aaa;
+  margin-top: .15rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* Chart */
+.chart-card {
+  background: #fff;
+  border: 1px solid #d8d5cf;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 2px 8px rgba(26,26,46,.04);
+}
+
+.chart-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #1a1a2e;
+}
+
+.chart-wrap { position: relative; width: 100%; max-height: 360px; }
+
+/* Tabla */
+.table-card {
+  background: #fff;
+  border: 1px solid #d8d5cf;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(26,26,46,.04);
+}
+
+.table-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #1a1a2e;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+
+thead th {
+  text-align: left;
+  padding: .6rem .8rem;
+  background: #f8f7f4;
+  border-bottom: 2px solid #d8d5cf;
+  font-weight: 700;
+  color: #888;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+tbody td { padding: .55rem .8rem; border-bottom: 1px solid #ebe8e2; color: #1a1a2e; }
+tbody tr:hover { background: #f4f2ee; }
+tbody tr:nth-child(even) { background: #faf9f7; }
+tbody tr:nth-child(even):hover { background: #f0ede8; }
+
+.hidden { display: none; }
+
+@media(max-width: 700px) {
+  .filters-row { flex-direction: column; gap: 1rem; }
+  .stats-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Analizador de visitas</h1>
+  <div class="rule"></div>
+  <p class="subtitle">Carga un CSV separado por punto y coma, filtra por museo y calcula automáticamente las visitas por año. Los valores están en miles.</p>
+
+  <div class="filters-card">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Archivo CSV</label>
+        <input type="file" id="csvFile" accept=".csv">
+      </div>
+      <div class="filter-group">
+        <label>Museo / concepto</label>
+        <select id="museumFilter"><option value="__all__">Todos los conceptos</option></select>
+      </div>
+      <div class="filter-group" style="max-width:130px">
+        <label>Año desde</label>
+        <input type="number" id="yearFrom" value="1985" min="1900" max="2100">
+      </div>
+      <div class="filter-group" style="max-width:130px">
+        <label>Año hasta</label>
+        <input type="number" id="yearTo" value="2024" min="1900" max="2100">
+      </div>
+    </div>
+    <button class="btn-reset" id="btnReset">Restablecer filtros</button>
+    <p class="note">Si el CSV muestra caracteres raros, guárdalo como UTF-8 antes de cargarlo.</p>
+  </div>
+
+  <div class="stats-row hidden" id="statsRow">
+    <div class="stat-box"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total acumulado</div></div>
+    <div class="stat-box"><div class="stat-value" id="statYears">0</div><div class="stat-label">Años analizados</div></div>
+    <div class="stat-box"><div class="stat-value" id="statConcepts">0</div><div class="stat-label">Conceptos incluidos</div></div>
+  </div>
+
+  <div class="chart-card hidden" id="chartCard">
+    <h2>Visitas por año</h2>
+    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+  </div>
+
+  <div class="table-card hidden" id="tableCard">
+    <h2>Tabla resumen</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Año</th><th>Visitas en miles</th><th>Visitantes aprox.</th><th>Nº conceptos</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let RAW = [];
+let chart = null;
+
+const csvFile      = document.getElementById('csvFile');
+const museumFilter = document.getElementById('museumFilter');
+const yearFrom     = document.getElementById('yearFrom');
+const yearTo       = document.getElementById('yearTo');
+const btnReset     = document.getElementById('btnReset');
+const statsRow     = document.getElementById('statsRow');
+const chartCard    = document.getElementById('chartCard');
+const tableCard    = document.getElementById('tableCard');
+
+function parseCSV(text) {
+  text = text.replace(/A.o;/g, 'Año;');
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length < 2) return [];
+  const data = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(';');
+    if (cols.length < 6) continue;
+    const year = parseInt(cols[0].trim(), 10);
+    const concept = cols[1].trim();
+    const valStr = cols[5].trim();
+    if (isNaN(year) || valStr === '-' || valStr === '') continue;
+    const value = parseFloat(valStr.replace(',', '.'));
+    if (isNaN(value)) continue;
+    data.push({ year, concept, value });
+  }
+  return data;
+}
+
+function populateMuseums(data) {
+  const concepts = [...new Set(data.map(d => d.concept))].sort();
+  museumFilter.innerHTML = '<option value="__all__">Todos los conceptos</option>';
+  concepts.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    museumFilter.appendChild(o);
+  });
+}
+
+function getFiltered() {
+  const museum = museumFilter.value;
+  const yFrom = parseInt(yearFrom.value, 10) || 0;
+  const yTo   = parseInt(yearTo.value,   10) || 9999;
+  return RAW.filter(d => {
+    if (d.year < yFrom || d.year > yTo) return false;
+    if (museum !== '__all__' && d.concept !== museum) return false;
+    return true;
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+  if (filtered.length === 0) {
+    statsRow.classList.add('hidden');
+    chartCard.classList.add('hidden');
+    tableCard.classList.add('hidden');
+    return;
+  }
+  statsRow.classList.remove('hidden');
+  chartCard.classList.remove('hidden');
+  tableCard.classList.remove('hidden');
+
+  const byYear = {}, conceptsSet = new Set(), conceptsByYear = {};
+  filtered.forEach(d => {
+    byYear[d.year] = (byYear[d.year] || 0) + d.value;
+    conceptsSet.add(d.concept);
+    if (!conceptsByYear[d.year]) conceptsByYear[d.year] = new Set();
+    conceptsByYear[d.year].add(d.concept);
+  });
+
+  const years = Object.keys(byYear).map(Number).sort((a, b) => a - b);
+  const totals = years.map(y => byYear[y]);
+  const grandTotal = totals.reduce((a, b) => a + b, 0);
+
+  document.getElementById('statTotal').textContent    = Math.round(grandTotal * 1000).toLocaleString('es-ES');
+  document.getElementById('statYears').textContent    = years.length;
+  document.getElementById('statConcepts').textContent = conceptsSet.size;
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('mainChart'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Visitas en miles',
+        data: totals,
+        borderColor: '#1a3a6b',
+        backgroundColor: 'rgba(26,58,107,0.07)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: '#1a3a6b',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true, position: 'top', align: 'end',
+          labels: { usePointStyle: true, padding: 16, font: { size: 11, family: "'DM Sans',sans-serif", weight: '600' }, color: '#555' }
+        },
+        tooltip: {
+          backgroundColor: '#fff',
+          borderColor: '#d8d5cf',
+          borderWidth: 1,
+          titleColor: '#1a1a2e',
+          bodyColor: '#555',
+          titleFont: { family: "'DM Sans',sans-serif", weight: '700', size: 12 },
+          bodyFont:  { family: "'DM Sans',sans-serif", size: 12 },
+          padding: 10,
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed.y;
+              return v.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' miles (' + Math.round(v * 1000).toLocaleString('es-ES') + ' visitantes)';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Año', font: { size: 11, weight: '700', family: "'DM Sans',sans-serif" }, color: '#aaa' },
+          grid: { color: '#ebe8e2' },
+          ticks: { color: '#888', font: { family: "'DM Sans',sans-serif" } },
+          border: { color: '#d8d5cf' }
+        },
+        y: {
+          title: { display: true, text: 'Visitantes en miles', font: { size: 11, weight: '700', family: "'DM Sans',sans-serif" }, color: '#aaa' },
+          grid: { color: '#ebe8e2' },
+          ticks: { color: '#888', font: { family: "'DM Sans',sans-serif" } },
+          border: { color: '#d8d5cf' },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  years.forEach(y => {
+    const v = byYear[y];
+    const approx = Math.round(v * 1000);
+    const nC = conceptsByYear[y] ? conceptsByYear[y].size : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${y}</td><td>${v.toLocaleString('es-ES',{maximumFractionDigits:1})}</td><td>${approx.toLocaleString('es-ES')}</td><td>${nC}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+csvFile.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    let text = ev.target.result;
+    if (text.includes('ï»¿')) text = text.replace('ï»¿', '');
+    RAW = parseCSV(text);
+    if (RAW.length === 0) {
+      const r2 = new FileReader();
+      r2.onload = ev2 => { RAW = parseCSV(ev2.target.result); populateMuseums(RAW); render(); };
+      r2.readAsText(file, 'ISO-8859-1');
+      return;
+    }
+    populateMuseums(RAW); render();
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+museumFilter.addEventListener('change', render);
+yearFrom.addEventListener('input', render);
+yearTo.addEventListener('input', render);
+btnReset.addEventListener('click', () => { museumFilter.value = '__all__'; yearFrom.value = '1985'; yearTo.value = '2024'; render(); });
+</script>
+</body>
+</html>
