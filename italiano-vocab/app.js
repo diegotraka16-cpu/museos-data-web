@@ -500,6 +500,7 @@ function renderHome() {
     const card = document.createElement("div");
     card.className = "block-card";
     if (!block.unlocked) card.classList.add("locked");
+    if (block.completed) card.classList.add("completed");
     if (id === selectedBlockId && !allBlocksChecked) card.classList.add("selected");
 
     let statusIcon = "🔓";

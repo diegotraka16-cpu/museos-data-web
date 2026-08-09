@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2f6f4e" />
 <title>Vocabolario · Italiano ↔ Español</title>
 <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,12 +13,19 @@
 
 <header class="app-header">
   <h1>Vocabolario <span class="accent">IT ↔ ES</span></h1>
-  <nav class="header-nav">
-    <button class="nav-btn active" data-screen="home">Inicio</button>
-    <button class="nav-btn" data-screen="falsos">Falsos amigos</button>
-    <button class="nav-btn" data-screen="stats">Estadísticas</button>
-  </nav>
 </header>
+
+<nav class="app-nav" id="app-nav">
+  <button class="nav-btn active" data-screen="home">
+    <span class="nav-btn-icon">🏠</span><span class="nav-btn-label">Inicio</span>
+  </button>
+  <button class="nav-btn" data-screen="falsos">
+    <span class="nav-btn-icon">⚠️</span><span class="nav-btn-label">Falsos amigos</span>
+  </button>
+  <button class="nav-btn" data-screen="stats">
+    <span class="nav-btn-icon">📊</span><span class="nav-btn-label">Estadísticas</span>
+  </button>
+</nav>
 
 <main id="app">
 
@@ -28,20 +36,32 @@
       <h2>Modo de práctica</h2>
       <div class="mode-grid" id="mode-grid">
         <button class="mode-card" data-mode="it-es">
-          <span class="mode-card-title">🇮🇹 → 🇪🇸</span>
-          <span class="mode-card-desc">Italiano → Español (reconocimiento)</span>
+          <span class="mode-card-icon">🇮🇹</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title">Italiano → Español</span>
+            <span class="mode-card-desc">Reconocimiento, opción múltiple</span>
+          </span>
         </button>
         <button class="mode-card" data-mode="es-it">
-          <span class="mode-card-title">🇪🇸 → 🇮🇹</span>
-          <span class="mode-card-desc">Español → Italiano (producción)</span>
+          <span class="mode-card-icon">🇪🇸</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title">Español → Italiano</span>
+            <span class="mode-card-desc">Producción, escribes la respuesta</span>
+          </span>
         </button>
         <button class="mode-card" data-mode="falsos">
-          <span class="mode-card-title">⚠️ Falsos amigos</span>
-          <span class="mode-card-desc">Quiz de palabras engañosas</span>
+          <span class="mode-card-icon">⚠️</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title">Falsos amigos</span>
+            <span class="mode-card-desc">Quiz de palabras engañosas</span>
+          </span>
         </button>
         <button class="mode-card" data-mode="frase">
-          <span class="mode-card-title">✏️ Completar frase</span>
-          <span class="mode-card-desc">Rellena el hueco en contexto</span>
+          <span class="mode-card-icon">✏️</span>
+          <span class="mode-card-text">
+            <span class="mode-card-title">Completar frase</span>
+            <span class="mode-card-desc">Rellena el hueco en contexto</span>
+          </span>
         </button>
       </div>
     </div>
@@ -76,7 +96,7 @@
     <div class="word-card" id="word-card">
       <div class="word-card-top">
         <span class="word-card-category" id="word-card-category"></span>
-        <span class="ff-badge hidden" id="word-card-ffbadge">⚠️ Posible falso amigo</span>
+        <span class="ff-badge hidden" id="word-card-ffbadge">⚠️ Falso amigo</span>
       </div>
       <div class="word-card-main" id="word-card-main"></div>
       <div class="word-card-sub" id="word-card-sub"></div>

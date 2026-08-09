@@ -2,26 +2,39 @@
    Vocabolario IT ↔ ES — estilos
    Paleta inspirada en Italia (verde / blanco / rojo) de forma sutil,
    aplicada solo en acentos, no en bloques grandes de color.
+
+   Mobile-first: la navegación vive en una barra inferior fija en
+   pantallas pequeñas (patrón app nativa) y sube a la cabecera en
+   escritorio. Todos los elementos interactivos evitan estilos
+   :hover sin proteger (causan el bug clásico de "doble toque" en
+   Safari iOS) y usan touch-action:manipulation para eliminar el
+   retraso de ~300ms al tocar.
    ========================================================= */
 
 :root {
   --green: #2f6f4e;
   --green-dark: #1f4d36;
+  --green-light: #4a9370;
   --green-soft: #e7f2ec;
   --red: #b3413a;
   --red-soft: #fbeae8;
+  --amber: #b8842f;
+  --amber-soft: #faf1e2;
   --cream: #faf8f4;
   --white: #ffffff;
   --text: #262624;
   --muted: #706a60;
   --border: #e4ded2;
-  --radius: 14px;
-  --radius-sm: 8px;
+  --radius: 18px;
+  --radius-sm: 12px;
   --shadow: 0 2px 12px rgba(40, 30, 10, 0.07);
-  --shadow-lg: 0 8px 28px rgba(40, 30, 10, 0.12);
+  --shadow-lg: 0 10px 30px rgba(40, 30, 10, 0.12);
+  --nav-height: 68px;
 }
 
 * { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -29,9 +42,20 @@ body {
   background: var(--cream);
   color: var(--text);
   line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hidden { display: none !important; }
+
+button {
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile press feedback works identically on touch and mouse,
+   unlike :hover — this is the primary "it feels clickable" cue. */
+button:active { transform: scale(0.97); }
 
 .flag-stripe {
   height: 4px;
@@ -42,45 +66,83 @@ body {
 
 .app-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 24px;
+  justify-content: center;
+  padding: 16px 20px;
   background: var(--white);
   border-bottom: 1px solid var(--border);
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .app-header .accent { color: var(--green); }
 
-.header-nav {
+/* ---------- navigation ----------
+   Mobile: fixed bottom tab bar (thumb-friendly).
+   Desktop (>700px): static bar under the header. */
+
+.app-nav {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  z-index: 20;
 }
 
 .nav-btn {
-  border: 1px solid var(--border);
-  background: var(--white);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 0.9rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 4px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s, color 0.15s;
 }
 
-.nav-btn:hover { background: var(--green-soft); }
+.nav-btn-icon { font-size: 1.35rem; line-height: 1; }
+.nav-btn-label { font-size: 0.7rem; font-weight: 600; }
 
 .nav-btn.active {
-  background: var(--green);
-  border-color: var(--green);
-  color: var(--white);
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-btn:hover { background: var(--green-soft); color: var(--green); }
+}
+
+@media (max-width: 700px) {
+  .app-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(40, 30, 10, 0.08);
+  }
+  main#app { padding-bottom: calc(var(--nav-height) + 24px); }
+}
+
+@media (min-width: 701px) {
+  .app-nav {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    justify-content: center;
+  }
+  .nav-btn { flex: 0 0 auto; flex-direction: row; padding: 10px 18px; }
+  .nav-btn-icon { font-size: 1rem; }
 }
 
 /* ---------- layout ---------- */
@@ -97,7 +159,7 @@ main#app {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .panel h2 {
@@ -117,26 +179,45 @@ main#app {
 
 .mode-card {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 14px;
   text-align: left;
   padding: 16px;
   border: 2px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--cream);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
-.mode-card:hover { transform: translateY(-1px); }
+.mode-card-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.mode-card-text { display: flex; flex-direction: column; gap: 3px; }
 
 .mode-card.selected {
   border-color: var(--green);
   background: var(--green-soft);
 }
 
-.mode-card-title { font-weight: 700; font-size: 1.05rem; }
-.mode-card-desc { color: var(--muted); font-size: 0.85rem; }
+.mode-card.selected .mode-card-icon { background: var(--green); }
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-card:hover { border-color: var(--green-light); }
+}
+
+.mode-card-title { font-weight: 700; font-size: 1.02rem; }
+.mode-card-desc { color: var(--muted); font-size: 0.83rem; }
 
 /* ---------- home: block selection ---------- */
 
@@ -149,14 +230,17 @@ main#app {
   cursor: pointer;
 }
 
+.all-blocks-toggle input { width: 18px; height: 18px; }
+
 .block-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 10px;
 }
 
 .block-card {
   border: 2px solid var(--border);
+  border-left-width: 5px;
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   cursor: pointer;
@@ -174,11 +258,13 @@ main#app {
   cursor: not-allowed;
 }
 
+.block-card.completed { border-left-color: var(--green); }
+
 .block-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 
@@ -192,6 +278,7 @@ main#app {
 .block-card-bar-fill {
   height: 100%;
   background: var(--green);
+  transition: width 0.3s ease;
 }
 
 .block-card-meta {
@@ -209,48 +296,53 @@ main#app {
   color: var(--red);
   font-size: 0.9rem;
   margin-bottom: 10px;
+  background: var(--red-soft);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
 }
 
 /* ---------- buttons ---------- */
 
 .btn-primary, .btn-secondary, .btn-ghost, .btn-danger {
   font-size: 0.95rem;
-  padding: 10px 18px;
+  padding: 12px 20px;
   border-radius: 999px;
   border: 1px solid transparent;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+  min-height: 44px;
 }
 
 .btn-primary {
   background: var(--green);
   color: var(--white);
+  box-shadow: 0 4px 14px rgba(47, 111, 78, 0.35);
 }
-.btn-primary:hover { background: var(--green-dark); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: var(--green-dark); }
+}
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
-.btn-large { padding: 14px 28px; font-size: 1.05rem; }
+.btn-large { padding: 15px 30px; font-size: 1.05rem; width: 100%; max-width: 340px; }
 
 .btn-secondary {
   background: var(--white);
   border-color: var(--border);
   color: var(--text);
 }
-.btn-secondary:hover { background: var(--cream); }
 
 .btn-ghost {
   background: transparent;
   border-color: var(--border);
   color: var(--muted);
 }
-.btn-ghost:hover { background: var(--cream); }
 
 .btn-danger {
   background: var(--white);
   border-color: var(--red);
   color: var(--red);
 }
-.btn-danger:hover { background: var(--red-soft); }
 
 /* ---------- practice screen ---------- */
 
@@ -258,7 +350,7 @@ main#app {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .session-progress {
@@ -281,6 +373,7 @@ main#app {
   color: var(--muted);
   min-width: 42px;
   text-align: right;
+  font-weight: 600;
 }
 
 .word-card {
@@ -288,52 +381,56 @@ main#app {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  padding: 36px 24px;
+  padding: 22px 22px 30px;
   text-align: center;
   min-height: 160px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 20px;
+  animation: card-in 0.25s ease;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .word-card-top {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  position: absolute;
-  margin-top: -20px;
-  align-self: center;
 }
 
 .word-card-category {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--green);
   font-weight: 700;
   background: var(--green-soft);
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
 }
 
 .ff-badge {
-  font-size: 0.75rem;
-  color: var(--red);
-  background: var(--red-soft);
-  padding: 3px 10px;
+  font-size: 0.72rem;
+  color: var(--amber);
+  background: var(--amber-soft);
+  padding: 4px 12px;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .word-card-main {
-  font-size: 2.1rem;
-  font-weight: 700;
-  margin-top: 18px;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  font-weight: 800;
   word-break: break-word;
+  letter-spacing: -0.01em;
 }
 
 .word-card-sub {
@@ -358,17 +455,23 @@ main#app {
 .option-btn {
   padding: 16px;
   font-size: 1rem;
+  font-weight: 600;
   border: 2px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--white);
   cursor: pointer;
   text-align: center;
+  min-height: 56px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: border-color 0.15s, background 0.15s;
 }
 
-.option-btn:hover:not(:disabled) {
-  border-color: var(--green);
+@media (hover: hover) and (pointer: fine) {
+  .option-btn:hover:not(:disabled) { border-color: var(--green); }
 }
+
+.option-btn:active:not(:disabled) { transform: scale(0.97); }
 
 .option-btn.correct {
   border-color: var(--green);
@@ -410,21 +513,26 @@ main#app {
 }
 
 .accent-btn {
-  padding: 6px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--cream);
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  min-height: 40px;
+  touch-action: manipulation;
 }
 
-.accent-btn:hover { background: var(--green-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .accent-btn:hover { background: var(--green-soft); }
+}
 
 .feedback-area {
   margin-top: 18px;
   padding: 16px;
   border-radius: var(--radius-sm);
   border-left: 5px solid var(--border);
+  animation: card-in 0.2s ease;
 }
 
 .feedback-area.correct {
@@ -437,7 +545,7 @@ main#app {
   border-left-color: var(--red);
 }
 
-.feedback-title { font-weight: 700; margin-bottom: 4px; }
+.feedback-title { font-weight: 800; margin-bottom: 4px; font-size: 1.05rem; }
 
 .feedback-hint {
   margin-top: 10px;
@@ -467,7 +575,7 @@ main#app {
 
 .summary-stat-value {
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--green);
 }
 
@@ -486,11 +594,12 @@ main#app {
 
 .block-unlock-note {
   margin-top: 10px;
-  padding: 10px;
+  padding: 12px;
   background: var(--green-soft);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   color: var(--green-dark);
+  font-weight: 600;
 }
 
 /* ---------- stats screen ---------- */
@@ -511,8 +620,8 @@ main#app {
 }
 
 .category-progress-label {
-  width: 130px;
-  font-size: 0.9rem;
+  width: 120px;
+  font-size: 0.88rem;
   flex-shrink: 0;
 }
 
@@ -527,6 +636,7 @@ main#app {
 .category-progress-bar-fill {
   height: 100%;
   background: var(--green);
+  transition: width 0.3s ease;
 }
 
 .category-progress-pct {
@@ -541,7 +651,7 @@ main#app {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.92rem;
 }
@@ -551,15 +661,20 @@ main#app {
 .problem-word-count {
   color: var(--red);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  background: var(--red-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .session-history-row {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
+  gap: 10px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
 .session-history-row:last-child { border-bottom: none; }
@@ -576,7 +691,7 @@ main#app {
 
 .ff-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 14px;
   margin-top: 16px;
 }
@@ -585,6 +700,7 @@ main#app {
   perspective: 800px;
   height: 130px;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .ff-card-inner {
@@ -613,23 +729,23 @@ main#app {
   border: 2px solid var(--border);
 }
 
-.ff-card-front { background: var(--cream); }
+.ff-card-front { background: var(--amber-soft); border-color: var(--amber); }
 
 .ff-card-back {
-  background: var(--red-soft);
-  border-color: var(--red);
+  background: var(--green-soft);
+  border-color: var(--green);
   transform: rotateY(180deg);
   font-size: 0.82rem;
   gap: 4px;
 }
 
 .ff-card-word {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.2rem;
 }
 
 .ff-card-cat {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -637,8 +753,7 @@ main#app {
 /* ---------- responsive ---------- */
 
 @media (max-width: 480px) {
-  .app-header { padding: 14px 16px; }
-  .app-header h1 { font-size: 1.15rem; }
-  main#app { padding: 16px 12px 50px; }
-  .word-card-main { font-size: 1.6rem; }
+  .app-header { padding: 12px 16px; }
+  .app-header h1 { font-size: 1.1rem; }
+  main#app { padding-left: 12px; padding-right: 12px; }
 }
