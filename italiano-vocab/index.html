@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vocabolario · Italiano ↔ Español</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="flag-stripe"></div>
+
+<header class="app-header">
+  <h1>Vocabolario <span class="accent">IT ↔ ES</span></h1>
+  <nav class="header-nav">
+    <button class="nav-btn active" data-screen="home">Inicio</button>
+    <button class="nav-btn" data-screen="falsos">Falsos amigos</button>
+    <button class="nav-btn" data-screen="stats">Estadísticas</button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ===================== PANTALLA: INICIO ===================== -->
+  <section id="screen-home" class="screen">
+
+    <div class="panel">
+      <h2>Modo de práctica</h2>
+      <div class="mode-grid" id="mode-grid">
+        <button class="mode-card" data-mode="it-es">
+          <span class="mode-card-title">🇮🇹 → 🇪🇸</span>
+          <span class="mode-card-desc">Italiano → Español (reconocimiento)</span>
+        </button>
+        <button class="mode-card" data-mode="es-it">
+          <span class="mode-card-title">🇪🇸 → 🇮🇹</span>
+          <span class="mode-card-desc">Español → Italiano (producción)</span>
+        </button>
+        <button class="mode-card" data-mode="falsos">
+          <span class="mode-card-title">⚠️ Falsos amigos</span>
+          <span class="mode-card-desc">Quiz de palabras engañosas</span>
+        </button>
+        <button class="mode-card" data-mode="frase">
+          <span class="mode-card-title">✏️ Completar frase</span>
+          <span class="mode-card-desc">Rellena el hueco en contexto</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel" id="block-panel">
+      <h2>Bloque temático</h2>
+      <label class="all-blocks-toggle">
+        <input type="checkbox" id="toggle-all-blocks" />
+        Practicar todos los bloques desbloqueados mezclados
+      </label>
+      <div class="block-grid" id="block-grid"></div>
+    </div>
+
+    <div class="start-bar">
+      <p id="start-warning" class="start-warning hidden"></p>
+      <button id="start-session-btn" class="btn-primary btn-large">Comenzar práctica →</button>
+    </div>
+
+  </section>
+
+  <!-- ===================== PANTALLA: PRÁCTICA ===================== -->
+  <section id="screen-practice" class="screen hidden">
+
+    <div class="practice-topbar">
+      <button id="exit-session-btn" class="btn-ghost">✕ Salir</button>
+      <div class="session-progress">
+        <div class="session-progress-bar" id="session-progress-bar"></div>
+      </div>
+      <div class="session-counter" id="session-counter">1/10</div>
+    </div>
+
+    <div class="word-card" id="word-card">
+      <div class="word-card-top">
+        <span class="word-card-category" id="word-card-category"></span>
+        <span class="ff-badge hidden" id="word-card-ffbadge">⚠️ Posible falso amigo</span>
+      </div>
+      <div class="word-card-main" id="word-card-main"></div>
+      <div class="word-card-sub" id="word-card-sub"></div>
+    </div>
+
+    <div class="answer-area" id="answer-area"></div>
+
+    <div class="feedback-area hidden" id="feedback-area"></div>
+
+    <button id="next-question-btn" class="btn-primary btn-large hidden">Siguiente →</button>
+
+  </section>
+
+  <!-- ===================== PANTALLA: RESUMEN DE SESIÓN ===================== -->
+  <section id="screen-summary" class="screen hidden">
+    <div class="panel summary-panel">
+      <h2 id="summary-title">¡Sesión completada!</h2>
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="summary-actions">
+        <button id="summary-retry-btn" class="btn-primary">Practicar de nuevo</button>
+        <button id="summary-home-btn" class="btn-secondary">Volver al inicio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PANTALLA: ESTADÍSTICAS ===================== -->
+  <section id="screen-stats" class="screen hidden">
+    <div class="panel">
+      <h2>Progreso general</h2>
+      <div class="stats-summary-grid" id="stats-summary-grid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Progreso por categoría</h2>
+      <div class="category-progress" id="category-progress"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Palabras problemáticas</h2>
+      <div class="problem-words" id="problem-words"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Historial de sesiones</h2>
+      <div class="session-history" id="session-history"></div>
+    </div>
+
+    <div class="panel danger-panel">
+      <h2>Datos</h2>
+      <p class="muted">Todo tu progreso se guarda localmente en este navegador (localStorage).</p>
+      <button id="reset-progress-btn" class="btn-danger">Reiniciar todo el progreso</button>
+    </div>
+  </section>
+
+  <!-- ===================== PANTALLA: FALSOS AMIGOS ===================== -->
+  <section id="screen-falsos" class="screen hidden">
+    <div class="panel">
+      <h2>⚠️ Falsos amigos</h2>
+      <p class="muted">Palabras italianas que se parecen a una palabra española pero significan algo distinto. Toca una tarjeta para ver la traducción y la explicación.</p>
+      <button id="ff-quiz-btn" class="btn-primary">Practicar en modo quiz</button>
+      <div class="ff-grid" id="ff-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
